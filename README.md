@@ -1,0 +1,88 @@
+# Dev Knowledge Base
+
+A local, file-based knowledge base of developer rules, inspired by the way [SSW Rules](https://www.ssw.com.au/rules) organises its content: groups → categories → rules, each rule with a short summary and ✅ good / ❌ bad examples.
+
+Everything is plain Markdown in the `content` folder, so it works well with git and any editor.
+
+## Start it
+
+| | |
+|---|---|
+| **Double-click** | `Knowledge Base.vbs`, or the desktop icon |
+| **Create the desktop / Start menu icon** | double-click `Create Desktop Shortcut.cmd` once |
+| **From a terminal** | `npm start` (stays running), then open http://localhost:4747 |
+
+The launcher starts a small server on `localhost` only, then opens the app in its own window (Edge or Chrome "app mode", no browser bars). When you close the window, the server stops by itself about 45 seconds later. Requires [Node.js](https://nodejs.org) 20+; the first launch runs `npm install` if needed.
+
+## Features
+
+- Home page with groups and categories, plus the latest rules
+- Category pages that show titles, summaries or everything
+- Rule pages with a table of contents, related rules, previous/next and the other rules in the category
+- Instant full-text search (`Ctrl+K` or `/`)
+- Built-in editor with live preview, toolbar, paste/drop images, `Ctrl+S` to save
+- Edit files in VS Code (the **Open file** button) and the app reloads automatically
+- Archived rules, rules by author, light/dark theme
+- Deleted rules go to `content/.trash`, not straight to oblivion
+
+## Content layout
+
+```text
+content/
+  categories/
+    <group>/index.md          group: title, order
+    <group>/<category>.md     category: title, order, optional `index:` list of rule URIs to set the order
+  rules/
+    <uri>/rule.md             the rule
+    <uri>/*.png               its images
+```
+
+Rule frontmatter:
+
+```yaml
+---
+title: Do you write meaningful commit messages?
+uri: meaningful-commit-messages     # same as the folder name
+categories: [git]
+authors: [Alex Smith]
+related: [small-pull-requests]
+archived: ""                        # set a reason to retire the rule
+---
+Summary paragraph shown in lists.
+
+<!--endintro-->
+
+The rest of the rule…
+```
+
+Markdown extras:
+
+```markdown
+::: good Optional caption       ::: bad …       ::: ok …
+:::
+
+::: info | tip | warning | note   Optional title
+:::
+
+![Figure: Caption](image.png)     relative to the rule folder
+[another rule](/other-rule-uri)   link by URI
+```
+
+See the rule *"Do you know how to write a rule?"* in the app for the full guide.
+
+## Settings
+
+`config.json`:
+
+| Key | Default | |
+|---|---|---|
+| `title` | `Dev Knowledge Base` | Shown in the header and window title |
+| `port` | `4747` | Local port |
+| `contentDir` | `content` | Point this at another folder (e.g. a separate git repo or a synced folder) |
+| `idleExitSeconds` | `45` | How long after the last window closes before the server stops (`0` = never) |
+
+## Project files
+
+- `server.js` is the HTTP server and API, `lib/content.js` reads and writes the Markdown files
+- `public/` is the web app (no build step)
+- `Knowledge Base.vbs` is the double-click launcher, and `scripts/create-shortcut.ps1` makes the icons

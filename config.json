@@ -1,0 +1,6 @@
+{
+  "title": "Dev Knowledge Base",
+  "port": 4747,
+  "contentDir": "content",
+  "idleExitSeconds": 45
+}
