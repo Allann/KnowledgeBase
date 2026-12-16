@@ -3,8 +3,6 @@ title: "Always return Problem Details on errors (RFC 7807)"
 uri: always-return-problem-details-on-errors-rfc-7807
 categories:
   - web-apis
-related:
-  - problem-details-for-api-errors
 created: '2026-04-29'
 updated: '2026-04-29'
 tags:

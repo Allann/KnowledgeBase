@@ -4,7 +4,7 @@ uri: async-all-the-way
 categories:
   - csharp
 related:
-  - pass-cancellation-tokens
+  - use-cancellationtoken-on-all-async-endpoints
 created: '2026-12-16'
 updated: '2026-12-16'
 ---
