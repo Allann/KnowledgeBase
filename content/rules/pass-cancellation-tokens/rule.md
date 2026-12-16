@@ -6,6 +6,7 @@ categories:
   - web-apis
 related:
   - async-all-the-way
+  - use-cancellationtoken-on-all-async-endpoints
 created: '2026-12-16'
 updated: '2026-12-16'
 ---

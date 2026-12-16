@@ -3,6 +3,8 @@ title: Do you return Problem Details for API errors?
 uri: problem-details-for-api-errors
 categories:
   - web-apis
+related:
+  - always-return-problem-details-on-errors-rfc-7807
 created: '2026-12-16'
 updated: '2026-12-16'
 ---
