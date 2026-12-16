@@ -70,6 +70,12 @@ Markdown extras:
 
 See the rule *"Do you know how to write a rule?"* in the app for the full guide.
 
+## Publish as a static site (GitHub Pages)
+
+`npm run build` writes a read-only copy of the knowledge base to `dist/`: the same app, reading a generated `data.json` instead of the local server. Browsing and search work as normal. Editing controls are replaced by **Edit on GitHub** links, and links to rules that don't exist yet open GitHub's "new file" page with the frontmatter filled in.
+
+`.github/workflows/pages.yml` builds and deploys it on every push to `main`. One-time setup: in the repository, **Settings → Pages → Source: GitHub Actions**. Note that GitHub Pages sites are public.
+
 ## Settings
 
 `config.json`:

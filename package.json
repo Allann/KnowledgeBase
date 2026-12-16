@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "open": "node server.js --open",
-    "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-shortcut.ps1"
+    "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-shortcut.ps1",
+    "build": "node scripts/build-static.js"
   },
   "license": "UNLICENSED",
   "type": "module",

@@ -43,10 +43,25 @@ function toast(msg, kind = 'ok') {
 
 // ---------- state ----------
 const UNCATEGORIZED = '_uncategorized';
-const state = { config: {}, version: 0, groups: [], rules: new Map(), cats: new Map(), byCat: new Map(), dirty: false, onSave: null };
+const state = { static: false, config: {}, version: 0, groups: [], rules: new Map(), cats: new Map(), byCat: new Map(), dirty: false, onSave: null };
+
+async function fetchData() {
+  if (!state.static) {
+    try {
+      const res = await fetch('api/data', { headers: { 'X-KB': '1' } });
+      if (res.ok && (res.headers.get('content-type') || '').includes('json')) return await res.json();
+    } catch { /* no local server */ }
+  }
+  // Static export (e.g. GitHub Pages): read-only, editing happens on GitHub.
+  const res = await fetch('data.json', { cache: 'no-cache' });
+  if (!res.ok) throw new Error('Could not load the knowledge base data.');
+  state.static = true;
+  document.body.classList.add('static');
+  return res.json();
+}
 
 async function loadData() {
-  const d = await api('/api/data');
+  const d = await fetchData();
   state.config = d.config;
   state.version = d.version;
   state.groups = d.groups;
@@ -67,6 +82,50 @@ async function loadData() {
   }
   setKnownRules(new Set(state.rules.keys()));
   $('#brand-title').textContent = state.config.title;
+}
+
+// ---------- GitHub links (static site) ----------
+function githubUrl(action, filePath = '', query = '') {
+  const g = state.config.github;
+  if (!g) return '';
+  const p = [g.contentPath, filePath].filter(Boolean).join('/');
+  return `https://github.com/${g.repo}/${action}/${g.branch}/${p}${query ? `?${query}` : ''}`;
+}
+const editOnGitHub = (uri) => githubUrl('edit', `rules/${uri}/rule.md`);
+
+/** GitHub "new file" link with the rule's frontmatter filled in. */
+function newOnGitHub(uri, from) {
+  const fm = ['---', `title: ${JSON.stringify(titleFromUri(uri) || 'Do you ...?')}`, `uri: ${uri || 'your-rule-uri'}`];
+  const cats = from ? from.categories : [];
+  if (cats.length) fm.push('categories:', ...cats.map((c) => `  - ${c}`));
+  if (from) fm.push('related:', `  - ${from.uri}`);
+  fm.push('---', '', NEW_RULE_TEMPLATE);
+  const query = new URLSearchParams({ filename: `${uri || 'your-rule-uri'}/rule.md`, value: fm.join('\n') });
+  return githubUrl('new', 'rules', query.toString());
+}
+
+function viewOnGitHub(view, route, arg, params) {
+  const local = '<p class="muted">Or run the knowledge base locally (double-click the app icon) to edit in the app.</p>';
+  let title, text, href, label;
+  if (route === 'edit') {
+    const r = state.rules.get(arg);
+    title = r ? `Edit “${r.title}”` : 'Edit rule';
+    text = 'This copy of the knowledge base is read-only. Edit the rule’s Markdown file on GitHub; the site updates a minute or so after the change is committed.';
+    href = editOnGitHub(arg); label = 'Edit on GitHub';
+  } else if (route === 'manage') {
+    title = 'Groups & categories';
+    text = 'Groups and categories are Markdown files in the content/categories folder.';
+    href = githubUrl('tree', 'categories'); label = 'Open on GitHub';
+  } else {
+    const uri = slugify(params.get('uri') || '');
+    title = uri ? `Create “${titleFromUri(uri)}”` : 'New rule';
+    text = uri ? 'This rule doesn’t exist yet. Create it on GitHub: the file name and frontmatter are filled in for you.'
+      : 'Create a new rule on GitHub. Rename “your-rule-uri” in the file name and in the frontmatter.';
+    href = newOnGitHub(uri, state.rules.get(params.get('from') || '')); label = 'Create on GitHub';
+  }
+  view.innerHTML = `<div class="page empty-state"><h1>${esc(title)}</h1><p>${esc(text)}</p>
+    ${href ? `<a class="btn primary" href="${esc(href)}" target="_blank" rel="noopener">${label}</a> ` : '<p class="muted">No GitHub repository is configured for this site.</p>'}
+    <a class="btn" href="#/">Go home</a>${local}</div>`;
 }
 
 const activeRules = () => [...state.rules.values()].filter((r) => !r.archived);
@@ -249,16 +308,16 @@ function viewHome(view) {
         <div class="panel">
           <h3>Quick links</h3>
           <ul class="links">
-            <li><a href="#/new">+ Write a new rule</a></li>
-            <li><a href="#/manage">Manage groups &amp; categories</a></li>
+            <li class="edit-only"><a href="#/new">+ Write a new rule</a></li>
+            <li class="edit-only"><a href="#/manage">Manage groups &amp; categories</a></li>
             <li><a href="#/archived">Archived rules (${archivedCount})</a></li>
-            <li><a href="#" id="open-content">Open content folder</a></li>
+            <li class="edit-only"><a href="#" id="open-content">Open content folder</a></li>
           </ul>
         </div>
       </aside>
     </div>`;
   attachSearch($('#hero-search'));
-  $('#open-content').onclick = (e) => { e.preventDefault(); api('/api/open-content', { method: 'POST' }).catch((err) => toast(err.message, 'error')); };
+  $('#open-content').onclick = (e) => { e.preventDefault(); api('api/open-content', { method: 'POST' }).catch((err) => toast(err.message, 'error')); };
   setTimeout(() => $('#hero-search')?.focus(), 0);
 }
 
@@ -282,7 +341,7 @@ function viewCategory(view, slug) {
           <p class="muted">${plural(active.length, 'rule')}</p>
         </div>
         <div class="actions">
-          ${slug !== UNCATEGORIZED ? `<a class="btn primary" href="#/new?category=${enc(slug)}">+ New rule</a><button class="btn" id="edit-cat">Edit category</button>` : ''}
+          ${slug !== UNCATEGORIZED && !state.static ? `<a class="btn primary" href="#/new?category=${enc(slug)}">+ New rule</a><button class="btn" id="edit-cat">Edit category</button>` : ''}
         </div>
       </header>
       <div class="segmented" role="group" aria-label="Show">
@@ -318,8 +377,10 @@ function viewRule(view, uri) {
             <span>Updated ${timeAgo(r.updated)}</span>
             ${authors ? `<span>· by ${authors}</span>` : ''}
             <span class="spacer"></span>
-            <button class="btn small" id="open-editor" title="Open rule.md in VS Code">Open file</button>
-            <a class="btn small primary" href="#/edit/${enc(r.uri)}">Edit</a>
+            ${state.static
+              ? (editOnGitHub(r.uri) ? `<a class="btn small primary" href="${esc(editOnGitHub(r.uri))}" target="_blank" rel="noopener">Edit on GitHub</a>` : '')
+              : `<button class="btn small" id="open-editor" title="Open rule.md in VS Code">Open file</button>
+            <a class="btn small primary" href="#/edit/${enc(r.uri)}">Edit</a>`}
           </div>
         </header>
         ${r.archived ? `<div class="callout callout-warning"><div class="callout-title">⚠️ This rule has been archived</div><p>${esc(r.archived)}</p></div>` : ''}
@@ -348,7 +409,8 @@ function viewRule(view, uri) {
     $('ul', toc).innerHTML = headings.map((h) => `<li class="lvl-${h.tagName.toLowerCase()}"><a href="#" data-target="${h.id}">${esc(h.textContent)}</a></li>`).join('');
     toc.onclick = (e) => { const a = e.target.closest('a[data-target]'); if (a) { e.preventDefault(); document.getElementById(a.dataset.target)?.scrollIntoView({ behavior: 'smooth' }); } };
   }
-  $('#open-editor', view).onclick = () => api(`/api/rules/${enc(uri)}/open`, { method: 'POST' }).catch((err) => toast(err.message, 'error'));
+  const openBtn = $('#open-editor', view);
+  if (openBtn) openBtn.onclick = () => api(`api/rules/${enc(uri)}/open`, { method: 'POST' }).catch((err) => toast(err.message, 'error'));
 }
 
 function viewSearch(view, q) {
@@ -463,12 +525,12 @@ function editGroupDialog(group) {
       { name: 'description', label: 'Description (Markdown)', type: 'textarea', value: group?.description },
     ],
     onSubmit: async (v) => {
-      await api(`/api/groups/${enc(group?.slug || v.slug || '_')}`, { method: 'PUT', json: v });
+      await api(`api/groups/${enc(group?.slug || v.slug || '_')}`, { method: 'PUT', json: v });
       await loadData(); render({ keepScroll: true }); toast('Group saved');
     },
     onDelete: group && (async () => {
       if (!confirm(`Delete the group “${group.title}”?`)) return false;
-      await api(`/api/groups/${enc(group.slug)}`, { method: 'DELETE' });
+      await api(`api/groups/${enc(group.slug)}`, { method: 'DELETE' });
       await loadData(); render({ keepScroll: true }); toast('Group deleted'); return true;
     }),
   });
@@ -486,7 +548,7 @@ function editCategoryDialog(cat, groupSlug) {
       { name: 'description', label: 'Description (Markdown)', type: 'textarea', value: cat?.description },
     ],
     onSubmit: async (v) => {
-      const saved = await api(`/api/categories/${enc(cat?.slug || v.slug || '_')}`, { method: 'PUT', json: v });
+      const saved = await api(`api/categories/${enc(cat?.slug || v.slug || '_')}`, { method: 'PUT', json: v });
       await loadData();
       if (cat && location.hash === `#/c/${enc(cat.slug)}` && saved.slug !== cat.slug) location.hash = `#/c/${enc(saved.slug)}`;
       else render({ keepScroll: true });
@@ -494,7 +556,7 @@ function editCategoryDialog(cat, groupSlug) {
     },
     onDelete: cat && (async () => {
       if (!confirm(`Delete the category “${cat.title}”?`)) return false;
-      await api(`/api/categories/${enc(cat.slug)}`, { method: 'DELETE' });
+      await api(`api/categories/${enc(cat.slug)}`, { method: 'DELETE' });
       await loadData();
       if (location.hash.startsWith('#/c/')) location.hash = '#/'; else render({ keepScroll: true });
       toast('Category deleted'); return true;
@@ -689,7 +751,7 @@ function viewEditor(view, uri, params) {
       try {
         const ext = (file.type.split('/')[1] || 'png').replace('jpeg', 'jpg').replace('svg+xml', 'svg');
         const name = file.name && file.name !== 'image.png' ? file.name : `screenshot-${Date.now()}.${ext}`;
-        const res = await api(`/api/rules/${enc(target)}/files?name=${enc(name)}`, { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } });
+        const res = await api(`api/rules/${enc(target)}/files?name=${enc(name)}`, { method: 'POST', body: file, headers: { 'Content-Type': 'application/octet-stream' } });
         const isImage = file.type.startsWith('image/');
         insertAtCursor(body, isImage ? `![Figure: Describe the screenshot](${res.name})\n` : `[${res.name}](${res.name})`);
         updatePreview();
@@ -737,7 +799,7 @@ function viewEditor(view, uri, params) {
     if (!payload.categories.length && !confirm('This rule has no category, so it will show under "Uncategorized". Save anyway?')) return;
     try {
       $('#ed-save', view).disabled = true;
-      const saved = await api(`/api/rules/${enc(existing ? existing.uri : payload.uri)}`, { method: 'PUT', json: payload });
+      const saved = await api(`api/rules/${enc(existing ? existing.uri : payload.uri)}`, { method: 'PUT', json: payload });
       if (!localStorage.getItem('kb-author') && payload.authors.trim()) localStorage.setItem('kb-author', payload.authors.split(',')[0].trim());
       state.dirty = false;
       await loadData();
@@ -757,7 +819,7 @@ function viewEditor(view, uri, params) {
   if (del) del.onclick = async () => {
     if (!confirm(`Delete “${existing.title}”?\n\nThe folder is moved to content/.trash, so you can get it back. Consider archiving instead.`)) return;
     try {
-      await api(`/api/rules/${enc(existing.uri)}`, { method: 'DELETE' });
+      await api(`api/rules/${enc(existing.uri)}`, { method: 'DELETE' });
       state.dirty = false;
       await loadData();
       location.hash = '#/';
@@ -788,13 +850,13 @@ function render({ keepScroll = false, focus } = {}) {
     case undefined: viewHome(view); break;
     case 'c': viewCategory(view, arg); break;
     case 'r': viewRule(view, arg); break;
-    case 'new': viewEditor(view, null, params); break;
-    case 'edit': viewEditor(view, arg, params); break;
+    case 'new': state.static ? viewOnGitHub(view, route, arg, params) : viewEditor(view, null, params); break;
+    case 'edit': state.static ? viewOnGitHub(view, route, arg, params) : viewEditor(view, arg, params); break;
     case 'search': viewSearch(view, params.get('q') || ''); break;
     case 'latest': viewListing(view, 'Latest rules', activeRules().sort((a, b) => b.updated.localeCompare(a.updated))); break;
     case 'archived': viewListing(view, 'Archived rules', [...state.rules.values()].filter((r) => r.archived), 'Rules that are no longer current, kept for reference.'); break;
     case 'author': viewListing(view, `Rules by ${arg}`, [...state.rules.values()].filter((r) => r.authors.includes(arg))); break;
-    case 'manage': viewManage(view); break;
+    case 'manage': state.static ? viewOnGitHub(view, route, arg, params) : viewManage(view); break;
     default: viewNotFound(view);
   }
   enhance(view);
@@ -844,7 +906,7 @@ document.addEventListener('keydown', (e) => {
 
 // ---------- live updates from the server ----------
 function connectEvents() {
-  const es = new EventSource('/api/events');
+  const es = new EventSource('api/events');
   let downTimer;
   es.addEventListener('hello', async (e) => {
     clearTimeout(downTimer);
@@ -871,7 +933,7 @@ attachSearch($('#top-search'));
 try {
   await loadData();
   render();
-  connectEvents();
+  if (!state.static) connectEvents();
 } catch (err) {
-  $('#view').innerHTML = `<div class="page empty-state"><h1>Can't reach the knowledge base server</h1><p>${esc(err.message)}</p><p>Start it with the desktop icon, or run <code>npm start</code> in the app folder.</p></div>`;
+  $('#view').innerHTML = `<div class="page empty-state"><h1>Can't load the knowledge base</h1><p>${esc(err.message)}</p><p>Start it with the desktop icon, or run <code>npm start</code> in the app folder.</p></div>`;
 }

@@ -302,3 +302,6 @@ main { padding: 0 24px 64px; }
 /* Links to rules that don't exist yet ("red links"): clicking one starts a new rule. */
 .md a.missing-rule { color: var(--bad); text-decoration: none; border-bottom: 1px dashed currentColor; }
 .md a.missing-rule:hover { text-decoration: none; border-bottom-style: solid; }
+
+/* Static (read-only) site, e.g. GitHub Pages: hide editing controls. */
+body.static .edit-only { display: none !important; }

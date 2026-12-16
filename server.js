@@ -10,6 +10,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { ContentStore, isSlug } from './lib/content.js';
 import { openAppWindow } from './lib/browser.js';
+import { VENDOR } from './lib/vendor.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const config = loadConfig();
@@ -42,15 +43,6 @@ const MIME = {
   '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.map': 'application/json',
 };
 
-// Browser-side libraries are served straight from node_modules.
-const VENDOR = {
-  '/vendor/marked.esm.js': 'node_modules/marked/lib/marked.esm.js',
-  '/vendor/highlight.min.js': 'node_modules/@highlightjs/cdn-assets/highlight.min.js',
-  '/vendor/powershell.min.js': 'node_modules/@highlightjs/cdn-assets/languages/powershell.min.js',
-  '/vendor/dockerfile.min.js': 'node_modules/@highlightjs/cdn-assets/languages/dockerfile.min.js',
-  '/vendor/hl-light.css': 'node_modules/@highlightjs/cdn-assets/styles/github.min.css',
-  '/vendor/hl-dark.css': 'node_modules/@highlightjs/cdn-assets/styles/github-dark.min.css',
-};
 
 function loadConfig() {
   try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'config.json'), 'utf8')); } catch { return {}; }

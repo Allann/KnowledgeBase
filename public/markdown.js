@@ -12,7 +12,7 @@
 //   [See this rule](/other-rule-uri)            links to another rule by its URI
 //   <!--endintro-->                             ends the summary shown in category lists
 
-import { Marked } from '/vendor/marked.esm.js';
+import { Marked } from './vendor/marked.esm.js';
 
 const EXAMPLES = {
   good: { icon: '✅', label: 'Good example' },
@@ -108,7 +108,7 @@ marked.use({
 /** Render a rule's Markdown. ruleUri makes relative images/files resolve to that rule's folder. */
 export function renderMarkdown(md, ruleUri = '') {
   currentRule = ruleUri;
-  fileBase = ruleUri ? `/files/rules/${encodeURIComponent(ruleUri)}/` : '';
+  fileBase = ruleUri ? `files/rules/${encodeURIComponent(ruleUri)}/` : '';
   return marked.parse(String(md || ''));
 }
 
