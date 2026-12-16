@@ -6,7 +6,7 @@ categories:
 related:
   - validate-input-at-the-boundary-with-fluentvalidation
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - sdk
@@ -20,24 +20,24 @@ FluentValidation validators belong in the SDK alongside the request types they v
 <!--endintro-->
 
 ```csharp
-public class CreateUnitValidator : AbstractValidator<CreateUnitRequest>
+public class CreateRuleValidator : AbstractValidator<CreateRuleRequest>
 {
-    public CreateUnitValidator()
+    public CreateRuleValidator()
     {
-        RuleFor(x => x.TruckNumber)
+        RuleFor(x => x.Uri)
             .NotEmpty()
             .MaximumLength(50)
-            .WithMessage("Unit number must be 50 characters or less");
+            .WithMessage("URI must be 50 characters or less");
 
-        RuleFor(x => x.CompanyCode)
+        RuleFor(x => x.Title)
             .NotEmpty()
-            .MaximumLength(10);
+            .MaximumLength(200);
     }
 }
 
-public class ReadAllUnitsValidator : AbstractValidator<ReadAllUnitsRequest>
+public class ReadAllRulesValidator : AbstractValidator<ReadAllRulesRequest>
 {
-    public ReadAllUnitsValidator()
+    public ReadAllRulesValidator()
     {
         RuleFor(x => x.Page).GreaterThanOrEqualTo(1);
         RuleFor(x => x.PageSize).InclusiveBetween(1, 100);
@@ -48,5 +48,5 @@ public class ReadAllUnitsValidator : AbstractValidator<ReadAllUnitsRequest>
 Register all validators with a single call in the DI extension using assembly scanning:
 
 ```csharp
-services.AddValidatorsFromAssemblyContaining<CreateUnitRequest>();
+services.AddValidatorsFromAssemblyContaining<CreateRuleRequest>();
 ```

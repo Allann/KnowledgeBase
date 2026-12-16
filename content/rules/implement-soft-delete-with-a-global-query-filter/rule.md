@@ -6,7 +6,7 @@ categories:
 related:
   - define-indexes-explicitly-in-configuration
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - ef-core
@@ -27,8 +27,8 @@ builder.HasQueryFilter(e => !e.IsDeleted);
 For entities that are only accessed through a navigation property, filter via the parent:
 
 ```csharp
-// UnitRegistrationConfiguration — filter via parent Unit
-builder.HasQueryFilter(e => !e.Unit.IsDeleted);
+// RuleRevisionConfiguration — filter via parent Rule
+builder.HasQueryFilter(e => !e.Rule.IsDeleted);
 ```
 
 Apply a filtered unique index so duplicate names are enforced only among non-deleted rows:

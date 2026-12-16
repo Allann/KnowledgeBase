@@ -6,7 +6,7 @@ categories:
 related:
   - async-all-the-way
 created: '2026-04-29'
-updated: '2026-04-29'
+updated: '2026-12-16'
 tags:
   - dotnet
   - webapi
@@ -21,10 +21,10 @@ Pass `CancellationToken` through to every async call so that when a client disco
 ::: bad Query runs to completion even if the client disconnected
 ```csharp
 [HttpGet("{id}")]
-public async Task<IActionResult> GetOrder(Guid id)
+public async Task<IActionResult> GetRule(Guid id)
 {
-    var order = await _db.Orders.FindAsync(id);
-    return Ok(order);
+    var rule = await _db.Rules.FindAsync(id);
+    return Ok(rule);
 }
 ```
 :::
@@ -32,10 +32,10 @@ public async Task<IActionResult> GetOrder(Guid id)
 ::: good
 ```csharp
 [HttpGet("{id}")]
-public async Task<IActionResult> GetOrder(Guid id, CancellationToken cancellationToken)
+public async Task<IActionResult> GetRule(Guid id, CancellationToken cancellationToken)
 {
-    var order = await _db.Orders.FindAsync([id], cancellationToken);
-    return Ok(order);
+    var rule = await _db.Rules.FindAsync([id], cancellationToken);
+    return Ok(rule);
 }
 ```
 :::

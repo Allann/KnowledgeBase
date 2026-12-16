@@ -4,7 +4,7 @@ uri: use-private-static-handler-methods
 categories:
   - minimal-api-structure
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - webapi
@@ -18,9 +18,9 @@ Keep route registration and handler logic separate. Define each handler as a `pr
 
 ::: bad Anonymous lambdas inline
 ```csharp
-group.MapGet("/{id:guid}", async ([FromRoute] Guid id, UnitsManagementDbContext db) =>
+group.MapGet("/{id:guid}", async ([FromRoute] Guid id, KnowledgeBaseDbContext db) =>
 {
-    var unit = await db.Units.FindAsync(id);
+    var rule = await db.Rules.FindAsync(id);
     // ... 20+ lines
 });
 ```
@@ -29,20 +29,20 @@ group.MapGet("/{id:guid}", async ([FromRoute] Guid id, UnitsManagementDbContext 
 ::: good Named method, easy to navigate and test
 ```csharp
 group.MapGet("/{id:guid}", GetById)
-    .WithName("GetUnit");
+    .WithName("GetRule");
 
 private static async Task<IResult> GetById(
     [FromRoute] Guid id,
-    [FromServices] UnitsManagementDbContext db,
+    [FromServices] KnowledgeBaseDbContext db,
     CancellationToken cancellationToken = default)
 {
-    var unit = await db.Units
+    var rule = await db.Rules
         .AsNoTracking()
-        .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
+        .FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
 
-    return unit is null
+    return rule is null
         ? Results.NotFound()
-        : Results.Ok(ApiResult<UnitResponse>.Success(unit.ToResponse()));
+        : Results.Ok(ApiResult<RuleResponse>.Success(rule.ToResponse()));
 }
 ```
 :::

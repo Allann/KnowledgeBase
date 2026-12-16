@@ -7,7 +7,7 @@ related:
   - use-minimal-apis
   - extract-all-di-registration-into-a-single-extension-method
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - webapi
@@ -21,9 +21,9 @@ tags:
 
 ::: bad Program.cs growing without bound
 ```csharp
-app.MapGet("/units", GetUnits);
-app.MapPost("/units", CreateUnit);
-app.MapGet("/units/{id:guid}", GetUnit);
+app.MapGet("/rules", GetRules);
+app.MapPost("/rules", CreateRule);
+app.MapGet("/rules/{id:guid}", GetRule);
 // ... 40 more lines
 ```
 :::
@@ -41,12 +41,12 @@ public static class EndpointExtensions
 {
     public static IEndpointRouteBuilder MapApiEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapUnitsEndpoints()
-           .MapUnitTabsEndpoints()
-           .MapSyncEndpoints()
-           .MapReferenceDataEndpoints()
+        app.MapRulesEndpoints()
+           .MapRuleDetailsEndpoints()
+           .MapImportEndpoints()
+           .MapCategoriesEndpoints()
            .MapSearchEndpoints()
-           .MapReportsEndpoints();
+           .MapExportEndpoints();
 
         return app;
     }

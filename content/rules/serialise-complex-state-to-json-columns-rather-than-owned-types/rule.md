@@ -4,7 +4,7 @@ uri: serialise-complex-state-to-json-columns-rather-than-owned-types
 categories:
   - ef-core
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - ef-core
@@ -12,26 +12,26 @@ tags:
   - entity-framework
 ---
 
-When an entity needs to store a configurable payload (e.g., job configuration, sync results), serialise it as a JSON string column rather than introducing owned entity complexity. Deserialise in the entity when reading.
+When an entity needs to store a configurable payload (e.g., import settings, import results), serialise it as a JSON string column rather than introducing owned entity complexity. Deserialise in the entity when reading.
 
 <!--endintro-->
 
 ```csharp
-public class SyncJob
+public class ImportJob
 {
     public string ConfigurationJson { get; private set; } = "{}";
     public string? ResultsJson { get; private set; }
 
-    public static SyncJob Create(StartSyncJobRequest request) =>
+    public static ImportJob Create(StartImportJobRequest request) =>
         new()
         {
-            SyncJobId = Guid.CreateVersion7(),
+            ImportJobId = Guid.CreateVersion7(),
             ConfigurationJson = JsonSerializer.Serialize(request),
         };
 
-    public SyncProgress ToSyncProgress()
+    public ImportProgress ToImportProgress()
     {
-        var config = JsonSerializer.Deserialize<StartSyncJobRequest>(ConfigurationJson);
+        var config = JsonSerializer.Deserialize<StartImportJobRequest>(ConfigurationJson);
         // ...
     }
 }

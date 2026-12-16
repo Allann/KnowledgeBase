@@ -6,7 +6,7 @@ categories:
 related:
   - do-not-expose-your-domain-model-directly-use-dtos
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - sdk
@@ -21,20 +21,20 @@ Declare request and response types as `record` rather than `class`. Records are 
 
 ```csharp
 // Response records — init-only, immutable
-public record UnitResponse
+public record RuleResponse
 {
-    public required Guid UnitId { get; init; }
-    public required string TruckNumber { get; init; }
-    public required string CompanyCode { get; init; }
+    public required Guid RuleId { get; init; }
+    public required string Uri { get; init; }
+    public required string Title { get; init; }
     public bool Active { get; init; }
 }
 
 // Request records — validate at the boundary before use
-public record CreateUnitRequest
+public record CreateRuleRequest
 {
-    public required string TruckNumber { get; init; }
-    public required string CompanyCode { get; init; }
-    public Guid? DepotId { get; init; }
+    public required string Uri { get; init; }
+    public required string Title { get; init; }
+    public Guid? CategoryId { get; init; }
 }
 ```
 

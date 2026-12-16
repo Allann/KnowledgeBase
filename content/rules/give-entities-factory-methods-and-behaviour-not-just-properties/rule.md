@@ -6,7 +6,7 @@ categories:
 related:
   - use-guid-v7-primary-keys-with-valuegeneratednever
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - ef-core
@@ -20,36 +20,37 @@ Entities should own their creation logic and state transitions. Static `Create` 
 
 ::: bad Caller assembles the entity and must know all required fields
 ```csharp
-var unit = new Unit();
-unit.UnitId = Guid.NewGuid();
-unit.TruckNumber = request.TruckNumber;
-unit.Active = true;
+var rule = new Rule();
+rule.RuleId = Guid.NewGuid();
+rule.Uri = request.Uri;
+rule.Title = request.Title;
+rule.Active = true;
 ```
 :::
 
 ::: good Entity owns its creation contract
 ```csharp
-var unit = Unit.Create(request.TruckNumber, request.CompanyCode, request.DepotId);
+var rule = Rule.Create(request.Uri, request.Title, request.CategoryId);
 ```
 :::
 
 ```csharp
-public class Unit
+public class Rule
 {
-    public static Unit Create(string truckNumber, string companyCode, Guid depotId) =>
+    public static Rule Create(string uri, string title, Guid categoryId) =>
         new()
         {
-            UnitId = Guid.CreateVersion7(),
-            TruckNumber = truckNumber,
-            CompanyCode = companyCode,
-            DepotId = depotId,
+            RuleId = Guid.CreateVersion7(),
+            Uri = uri,
+            Title = title,
+            CategoryId = categoryId,
             Active = true,
             CreatedAt = DateTime.UtcNow
         };
 
-    public void Update(UpdateUnitRequest request)
+    public void Update(UpdateRuleRequest request)
     {
-        TruckNumber = request.TruckNumber;
+        Title = request.Title;
         UpdatedAt = DateTime.UtcNow;
     }
 

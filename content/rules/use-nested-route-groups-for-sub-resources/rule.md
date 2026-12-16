@@ -4,7 +4,7 @@ uri: use-nested-route-groups-for-sub-resources
 categories:
   - minimal-api-structure
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - webapi
@@ -12,37 +12,37 @@ tags:
   - architecture
 ---
 
-When one resource has multiple related tabs or sub-collections, nest a route group under the parent ID rather than repeating the parent route segment on every endpoint.
+When one resource has multiple related sub-collections, nest a route group under the parent ID rather than repeating the parent route segment on every endpoint.
 
 <!--endintro-->
 
 ```csharp
-public static class UnitTabsEndpoints
+public static class RuleDetailsEndpoints
 {
-    public static IEndpointRouteBuilder MapUnitTabsEndpoints(this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder MapRuleDetailsEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/units/{unitId:guid}")
-            .WithTags("Unit Tabs")
+        var group = app.MapGroup("/rules/{ruleId:guid}")
+            .WithTags("Rule Details")
             .RequireAuthorization();
 
-        group.MapGet("/meters", GetMeterReadings)
-            .WithName("GetUnitMeterReadings")
-            .WithSummary("Get meter readings for a unit")
-            .Produces<ApiResult<MeterReadingSummary>>()
+        group.MapGet("/revisions", GetRevisions)
+            .WithName("GetRuleRevisions")
+            .WithSummary("Get the revisions of a rule")
+            .Produces<ApiResult<RevisionSummary>>()
             .Produces(StatusCodes.Status404NotFound);
 
-        group.MapGet("/registration", GetRegistration)
-            .WithName("GetUnitRegistration")
-            .WithSummary("Get registration details for a unit")
-            .Produces<ApiResult<RegistrationResponse>>();
+        group.MapGet("/related", GetRelated)
+            .WithName("GetRelatedRules")
+            .WithSummary("Get the rules related to a rule")
+            .Produces<ApiResult<RelatedRulesResponse>>();
 
-        group.MapGet("/history", GetHistory)
-            .WithName("GetUnitHistory")
-            .WithSummary("Get change history for a unit")
-            .Produces<ApiResult<UnitHistoryResponse>>();
+        group.MapGet("/comments", GetComments)
+            .WithName("GetRuleComments")
+            .WithSummary("Get the comments on a rule")
+            .Produces<ApiResult<RuleCommentsResponse>>();
 
         return app;
     }
 ```
 
-The `{unitId:guid}` route constraint is declared once at the group level. Each handler receives it via `[FromRoute]`.
+The `{ruleId:guid}` route constraint is declared once at the group level. Each handler receives it via `[FromRoute]`.

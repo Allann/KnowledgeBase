@@ -4,7 +4,7 @@ uri: use-versioning-from-day-one
 categories:
   - web-apis
 created: '2026-04-29'
-updated: '2026-04-29'
+updated: '2026-12-16'
 tags:
   - dotnet
   - webapi
@@ -28,6 +28,6 @@ builder.Services.AddApiVersioning(options =>
 
 ```csharp
 [ApiVersion(1)]
-[Route("api/v{version:apiVersion}/orders")]
-public class OrdersV1Controller : ControllerBase { }
+[Route("api/v{version:apiVersion}/rules")]
+public class RulesV1Controller : ControllerBase { }
 ```

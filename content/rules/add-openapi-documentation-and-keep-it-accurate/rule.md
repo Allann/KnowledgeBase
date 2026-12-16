@@ -6,7 +6,7 @@ categories:
 related:
   - annotate-every-endpoint-with-openapi-metadata
 created: '2026-04-29'
-updated: '2026-04-29'
+updated: '2026-12-16'
 tags:
   - dotnet
   - webapi
@@ -20,10 +20,10 @@ Annotate endpoints with response types so Swagger/Scalar generates useful docume
 
 ```csharp
 [HttpPost]
-[ProducesResponseType<OrderResponse>(StatusCodes.Status201Created)]
+[ProducesResponseType<RuleResponse>(StatusCodes.Status201Created)]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-public async Task<IActionResult> CreateOrder(CreateOrderCommand command, CancellationToken ct)
+public async Task<IActionResult> CreateRule(CreateRuleCommand command, CancellationToken ct)
 {
     // ...
 }

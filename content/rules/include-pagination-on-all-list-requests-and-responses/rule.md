@@ -4,7 +4,7 @@ uri: include-pagination-on-all-list-requests-and-responses
 categories:
   - sdk-projects
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - sdk
@@ -19,7 +19,7 @@ Every endpoint that returns a collection should support pagination. Define the s
 
 **Request:**
 ```csharp
-public record ReadAllUnitsRequest
+public record ReadAllRulesRequest
 {
     [Range(1, int.MaxValue)]
     public int Page { get; init; } = 1;
@@ -29,15 +29,15 @@ public record ReadAllUnitsRequest
 
     // Optional filters
     public bool? Active { get; init; }
-    public string? CompanyCode { get; init; }
+    public string? Title { get; init; }
 }
 ```
 
 **Response:**
 ```csharp
-public record UnitListResponse
+public record RuleListResponse
 {
-    public required IReadOnlyList<UnitResponse> Items { get; init; }
+    public required IReadOnlyList<RuleResponse> Items { get; init; }
     public required int TotalCount { get; init; }
     public required int PageNumber { get; init; }
     public required int PageSize { get; init; }

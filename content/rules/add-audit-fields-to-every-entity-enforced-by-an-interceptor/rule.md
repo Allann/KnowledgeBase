@@ -6,7 +6,7 @@ categories:
 related:
   - use-sql-defaults-for-audit-timestamps-not-application-defaults
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - ef-core
@@ -62,7 +62,7 @@ public class AuditInterceptor : SaveChangesInterceptor
 Register the interceptor when configuring the DbContext:
 
 ```csharp
-services.AddDbContextPool<UnitsManagementDbContext>(options =>
+services.AddDbContextPool<KnowledgeBaseDbContext>(options =>
 {
     options.UseSqlServer(connectionString);
     options.AddInterceptors(serviceProvider.GetRequiredService<AuditInterceptor>());

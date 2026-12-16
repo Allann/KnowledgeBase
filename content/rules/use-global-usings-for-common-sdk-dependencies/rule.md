@@ -4,7 +4,7 @@ uri: use-global-usings-for-common-sdk-dependencies
 categories:
   - sdk-projects
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - sdk
@@ -22,7 +22,7 @@ Avoid repeating the same `using` directives across every DTO and validator file.
 global using System.ComponentModel.DataAnnotations;
 global using System.Text.Json.Serialization;
 global using FluentValidation;
-global using MyPlugin.Sdk.Common;
+global using KnowledgeBase.Sdk.Common;
 ```
 
 This keeps individual files focused on their type definition, not their import list.

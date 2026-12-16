@@ -6,7 +6,7 @@ categories:
 related:
   - use-records-for-dtos
 created: '2026-04-29'
-updated: '2026-04-29'
+updated: '2026-12-16'
 tags:
   - dotnet
   - webapi
@@ -20,17 +20,17 @@ Returning EF Core entities directly from endpoints leaks your database schema, c
 
 ::: bad Exposes navigation properties, internal fields, and EF tracking state
 ```csharp
-return Ok(order);
+return Ok(rule);
 ```
 :::
 
 ::: good Explicit, stable contract
 ```csharp
-return Ok(new OrderResponse(
-    Id: order.Id,
-    Status: order.Status.ToString(),
-    Total: order.Total,
-    Items: order.Items.Select(i => new OrderItemResponse(i.ProductId, i.Quantity, i.UnitPrice))
+return Ok(new RuleResponse(
+    Id: rule.Id,
+    Uri: rule.Uri,
+    Title: rule.Title,
+    Categories: rule.Categories.Select(c => new CategoryResponse(c.Slug, c.Title))
 ));
 ```
 :::

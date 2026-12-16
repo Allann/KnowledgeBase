@@ -4,7 +4,7 @@ uri: set-a-default-schema-on-the-dbcontext
 categories:
   - ef-core
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - ef-core
@@ -19,7 +19,7 @@ Apply a schema once at the context level rather than repeating it on every `ToTa
 ```csharp
 protected override void OnModelCreating(ModelBuilder modelBuilder)
 {
-    modelBuilder.HasDefaultSchema("Unit");
-    modelBuilder.ApplyConfigurationsFromAssembly(typeof(UnitsManagementDbContext).Assembly);
+    modelBuilder.HasDefaultSchema("Kb");
+    modelBuilder.ApplyConfigurationsFromAssembly(typeof(KnowledgeBaseDbContext).Assembly);
 }
 ```

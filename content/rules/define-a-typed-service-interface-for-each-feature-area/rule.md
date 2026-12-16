@@ -4,7 +4,7 @@ uri: define-a-typed-service-interface-for-each-feature-area
 categories:
   - sdk-projects
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - sdk
@@ -18,20 +18,20 @@ Each feature area gets an interface. Consumers depend on the interface — not t
 <!--endintro-->
 
 ```csharp
-public interface IUnitsApiService
+public interface IRulesApiService
 {
-    Task<ApiResult<UnitResponse>> CreateAsync(CreateUnitRequest request, CancellationToken ct = default);
-    Task<ApiResult<UnitResponse>> GetByIdAsync(Guid unitId, CancellationToken ct = default);
-    Task<ApiResult<UnitListResponse>> GetAllAsync(ReadAllUnitsRequest request, CancellationToken ct = default);
-    Task<ApiResult<UnitResponse>> UpdateAsync(UpdateUnitRequest request, CancellationToken ct = default);
-    Task<ApiResult<bool>> DeleteAsync(Guid unitId, CancellationToken ct = default);
+    Task<ApiResult<RuleResponse>> CreateAsync(CreateRuleRequest request, CancellationToken ct = default);
+    Task<ApiResult<RuleResponse>> GetByIdAsync(Guid ruleId, CancellationToken ct = default);
+    Task<ApiResult<RuleListResponse>> GetAllAsync(ReadAllRulesRequest request, CancellationToken ct = default);
+    Task<ApiResult<RuleResponse>> UpdateAsync(UpdateRuleRequest request, CancellationToken ct = default);
+    Task<ApiResult<bool>> DeleteAsync(Guid ruleId, CancellationToken ct = default);
 }
 ```
 
 Implement using a named `HttpClient` with consistent error handling:
 
 ```csharp
-public class UnitsApiService(HttpClient httpClient) : IUnitsApiService
+public class RulesApiService(HttpClient httpClient) : IRulesApiService
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -39,17 +39,17 @@ public class UnitsApiService(HttpClient httpClient) : IUnitsApiService
         PropertyNameCaseInsensitive = true
     };
 
-    public async Task<ApiResult<UnitResponse>> GetByIdAsync(Guid unitId, CancellationToken ct = default)
+    public async Task<ApiResult<RuleResponse>> GetByIdAsync(Guid ruleId, CancellationToken ct = default)
     {
         try
         {
-            var response = await httpClient.GetFromJsonAsync<ApiResult<UnitResponse>>(
-                $"units/{unitId}", JsonOptions, ct);
-            return response ?? ApiResult<UnitResponse>.Failure("Empty response");
+            var response = await httpClient.GetFromJsonAsync<ApiResult<RuleResponse>>(
+                $"rules/{ruleId}", JsonOptions, ct);
+            return response ?? ApiResult<RuleResponse>.Failure("Empty response");
         }
         catch (Exception ex)
         {
-            return ApiResult<UnitResponse>.Failure(ex.Message);
+            return ApiResult<RuleResponse>.Failure(ex.Message);
         }
     }
 }

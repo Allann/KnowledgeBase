@@ -6,7 +6,7 @@ categories:
 related:
   - put-validators-in-the-sdk-not-the-api
 created: '2026-04-29'
-updated: '2026-04-29'
+updated: '2026-12-16'
 tags:
   - dotnet
   - webapi
@@ -19,16 +19,16 @@ Keep validation logic out of controllers and handlers. Define validators as sepa
 <!--endintro-->
 
 ```csharp
-public class CreateOrderCommandValidator : AbstractValidator<CreateOrderCommand>
+public class CreateRuleCommandValidator : AbstractValidator<CreateRuleCommand>
 {
-    public CreateOrderCommandValidator()
+    public CreateRuleCommandValidator()
     {
-        RuleFor(x => x.CustomerId).NotEmpty();
-        RuleFor(x => x.Items).NotEmpty().WithMessage("An order must have at least one item");
-        RuleForEach(x => x.Items).ChildRules(item =>
+        RuleFor(x => x.Title).NotEmpty();
+        RuleFor(x => x.Categories).NotEmpty().WithMessage("A rule must belong to at least one category");
+        RuleForEach(x => x.Categories).ChildRules(category =>
         {
-            item.RuleFor(i => i.Quantity).GreaterThan(0);
-            item.RuleFor(i => i.ProductId).NotEmpty();
+            category.RuleFor(c => c.Slug).NotEmpty();
+            category.RuleFor(c => c.Slug).Matches("^[a-z0-9-]+$");
         });
     }
 }

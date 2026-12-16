@@ -4,7 +4,7 @@ uri: always-return-problem-details-on-errors-rfc-7807
 categories:
   - web-apis
 created: '2026-04-29'
-updated: '2026-04-29'
+updated: '2026-12-16'
 tags:
   - dotnet
   - webapi
@@ -18,15 +18,15 @@ Use `ProblemDetails` for all error responses. It gives clients a consistent, mac
 
 ::: bad Raw string errors are unparseable by clients
 ```csharp
-return BadRequest("Order not found");
+return BadRequest("Rule not found");
 ```
 :::
 
 ::: good Structured, RFC 7807 compliant
 ```csharp
 return Problem(
-    title: "Order not found",
-    detail: $"No order exists with id {id}",
+    title: "Rule not found",
+    detail: $"No rule exists with id {id}",
     statusCode: StatusCodes.Status404NotFound
 );
 ```

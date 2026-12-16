@@ -7,7 +7,7 @@ related:
   - keep-program-cs-free-of-endpoint-registrations
   - extract-all-middleware-configuration-into-a-usepipeline-extension
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - webapi
@@ -23,7 +23,7 @@ tags:
 ::: bad Program.cs becomes a configuration dump
 ```csharp
 builder.Services.AddDbContextPool<AppDbContext>(options => { ... });
-builder.Services.AddScoped<IExportService, ExcelExportService>();
+builder.Services.AddScoped<IExportService, MarkdownExportService>();
 builder.Services.AddSingleton<JobQueueService>();
 builder.Services.AddCors(options => { ... });
 // ... 60 more lines
@@ -51,10 +51,10 @@ public static class DependencyInjectionExtensions
             .Services
                 .AddRequestTimeouts()
                 .AddOutputCache()
-                .AddValidatorsFromAssemblyContaining<CreateUnitRequest>()
-                .AddScoped<IExportService, UnitExcelExportService>()
-                .AddScoped<ISyncService, UnitsSyncService>()
-                .AddHostedService<SyncJobBackgroundService>();
+                .AddValidatorsFromAssemblyContaining<CreateRuleRequest>()
+                .AddScoped<IExportService, RuleMarkdownExportService>()
+                .AddScoped<IImportService, MarkdownImportService>()
+                .AddHostedService<ImportJobBackgroundService>();
 
         return builder;
     }

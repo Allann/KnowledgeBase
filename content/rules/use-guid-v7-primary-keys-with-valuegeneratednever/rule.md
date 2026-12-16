@@ -6,7 +6,7 @@ categories:
 related:
   - give-entities-factory-methods-and-behaviour-not-just-properties
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - ef-core
@@ -21,19 +21,19 @@ Generate primary keys in application code using `Guid.CreateVersion7()`. This pr
 Declare `ValueGeneratedNever` in the configuration so EF does not attempt to read a database-generated value after insert:
 
 ```csharp
-builder.Property(e => e.UnitId)
+builder.Property(e => e.RuleId)
     .IsRequired()
     .ValueGeneratedNever();
 ```
 
 ```csharp
 // In the entity factory method
-public static Unit Create(string truckNumber, ...)
+public static Rule Create(string uri, ...)
 {
-    return new Unit
+    return new Rule
     {
-        UnitId = Guid.CreateVersion7(),
-        TruckNumber = truckNumber,
+        RuleId = Guid.CreateVersion7(),
+        Uri = uri,
         // ...
     };
 }

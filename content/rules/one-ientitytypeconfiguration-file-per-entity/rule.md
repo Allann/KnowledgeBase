@@ -4,7 +4,7 @@ uri: one-ientitytypeconfiguration-file-per-entity
 categories:
   - ef-core
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - ef-core
@@ -20,14 +20,14 @@ Keep fluent configuration out of `OnModelCreating`. Define a dedicated `IEntityT
 ```csharp
 protected override void OnModelCreating(ModelBuilder modelBuilder)
 {
-    modelBuilder.Entity<Unit>(builder =>
+    modelBuilder.Entity<Rule>(builder =>
     {
-        builder.ToTable("Units");
-        builder.HasKey(e => e.UnitId);
+        builder.ToTable("Rules");
+        builder.HasKey(e => e.RuleId);
         // ... 100+ lines
     });
 
-    modelBuilder.Entity<UnitRegistration>(builder =>
+    modelBuilder.Entity<RuleRevision>(builder =>
     {
         // ... more lines
     });
@@ -39,20 +39,20 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
 ```csharp
 protected override void OnModelCreating(ModelBuilder modelBuilder)
 {
-    modelBuilder.HasDefaultSchema("Unit");
-    modelBuilder.ApplyConfigurationsFromAssembly(typeof(UnitsManagementDbContext).Assembly);
+    modelBuilder.HasDefaultSchema("Kb");
+    modelBuilder.ApplyConfigurationsFromAssembly(typeof(KnowledgeBaseDbContext).Assembly);
 }
 ```
 :::
 
 ```csharp
-public class UnitConfiguration : IEntityTypeConfiguration<Unit>
+public class RuleConfiguration : IEntityTypeConfiguration<Rule>
 {
-    public void Configure(EntityTypeBuilder<Unit> builder)
+    public void Configure(EntityTypeBuilder<Rule> builder)
     {
-        builder.ToTable("Units");
-        builder.HasKey(e => e.UnitId);
-        // all mapping for Unit in one place
+        builder.ToTable("Rules");
+        builder.HasKey(e => e.RuleId);
+        // all mapping for Rule in one place
     }
 }
 ```

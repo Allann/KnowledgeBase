@@ -6,7 +6,7 @@ categories:
 related:
   - wrap-all-responses-in-a-consistent-envelope
 created: '2026-04-29'
-updated: '2026-04-29'
+updated: '2026-12-16'
 tags:
   - dotnet
   - webapi
@@ -14,29 +14,29 @@ tags:
   - rest
 ---
 
-Exceptions are for exceptional circumstances — not expected business outcomes like "order not found" or "insufficient balance". Use a Result type to make failure paths explicit and avoid the performance cost of exception unwinding.
+Exceptions are for exceptional circumstances — not expected business outcomes like "rule not found" or "URI already taken". Use a Result type to make failure paths explicit and avoid the performance cost of exception unwinding.
 
 <!--endintro-->
 
 ::: bad Exception for a known business case
 ```csharp
-public Order GetOrder(Guid id)
+public Rule GetRule(Guid id)
 {
-    var order = _repo.Find(id);
-    if (order is null) throw new NotFoundException($"Order {id} not found");
-    return order;
+    var rule = _repo.Find(id);
+    if (rule is null) throw new NotFoundException($"Rule {id} not found");
+    return rule;
 }
 ```
 :::
 
 ::: good Failure is part of the return type
 ```csharp
-public Result<Order> GetOrder(Guid id)
+public Result<Rule> GetRule(Guid id)
 {
-    var order = _repo.Find(id);
-    return order is null
-        ? Result.Failure<Order>("Order not found")
-        : Result.Success(order);
+    var rule = _repo.Find(id);
+    return rule is null
+        ? Result.Failure<Rule>("Rule not found")
+        : Result.Success(rule);
 }
 ```
 :::

@@ -14,7 +14,7 @@ index:
   - use-global-usings-for-common-sdk-dependencies
 ---
 
-Conventions for building a shared SDK project — the contract layer between a plugin API and its consumers.
+Conventions for building a shared SDK project — the contract layer between the Knowledge Base API and its consumers.
 
 **Further reading**
 

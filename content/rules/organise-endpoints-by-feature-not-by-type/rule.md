@@ -4,7 +4,7 @@ uri: organise-endpoints-by-feature-not-by-type
 categories:
   - minimal-api-structure
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - webapi
@@ -18,17 +18,17 @@ Flat endpoint files become unmanageable quickly. Group related endpoints togethe
 
 ```
 Features/
-  Units/
-    UnitsEndpoints.cs
-    UnitTabsEndpoints.cs
-  Sync/
-    SyncEndpoints.cs
-  ReferenceData/
-    ReferenceDataEndpoints.cs
+  Rules/
+    RulesEndpoints.cs
+    RuleDetailsEndpoints.cs
+  Import/
+    ImportEndpoints.cs
+  Categories/
+    CategoriesEndpoints.cs
   Search/
     SearchEndpoints.cs
-  Reports/
-    ReportsEndpoints.cs
+  Export/
+    ExportEndpoints.cs
 Extensions/
   EndpointExtensions.cs
 ```

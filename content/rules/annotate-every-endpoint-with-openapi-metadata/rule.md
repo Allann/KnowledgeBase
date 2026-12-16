@@ -6,7 +6,7 @@ categories:
 related:
   - add-openapi-documentation-and-keep-it-accurate
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - webapi
@@ -20,10 +20,10 @@ Annotate every endpoint with `WithName`, `WithSummary`, and all `Produces` overl
 
 ```csharp
 group.MapPost("/", Create)
-    .WithName("CreateUnit")
-    .WithSummary("Create a new unit")
-    .WithDescription("Creates a new physical unit record. Returns the created unit on success.")
-    .Produces<ApiResult<UnitResponse>>(StatusCodes.Status201Created)
+    .WithName("CreateRule")
+    .WithSummary("Create a new rule")
+    .WithDescription("Creates a new rule. Returns the created rule on success.")
+    .Produces<ApiResult<RuleResponse>>(StatusCodes.Status201Created)
     .ProducesValidationProblem()
     .Produces(StatusCodes.Status400BadRequest);
 ```

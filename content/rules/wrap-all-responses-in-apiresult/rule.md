@@ -6,7 +6,7 @@ categories:
 related:
   - wrap-all-responses-in-a-consistent-envelope
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - sdk
@@ -45,13 +45,13 @@ public class ApiResult<T>
 Consumer usage:
 
 ```csharp
-var result = await _unitService.GetByIdAsync(unitId, cancellationToken);
+var result = await _rules.GetByIdAsync(ruleId, cancellationToken);
 
 if (!result.IsSuccess)
 {
-    _logger.LogWarning("Failed to retrieve unit {UnitId}: {Error}", unitId, result.ErrorMessage);
+    _logger.LogWarning("Failed to retrieve rule {RuleId}: {Error}", ruleId, result.ErrorMessage);
     return;
 }
 
-ProcessUnit(result.Data!);
+ProcessRule(result.Data!);
 ```

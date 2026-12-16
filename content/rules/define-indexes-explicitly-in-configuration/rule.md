@@ -6,7 +6,7 @@ categories:
 related:
   - implement-soft-delete-with-a-global-query-filter
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - ef-core
@@ -20,19 +20,19 @@ Do not rely on EF conventions for index creation. Declare every index in the con
 
 ```csharp
 // Single-column index
-builder.HasIndex(e => e.TruckNumber)
+builder.HasIndex(e => e.Uri)
     .IsUnique()
-    .HasDatabaseName("IX_Units_TruckNumber");
+    .HasDatabaseName("IX_Rules_Uri");
 
 // Composite index for common query patterns
-builder.HasIndex(e => new { e.Active, e.TruckType, e.Company })
-    .HasDatabaseName("IX_Units_Active_TruckType_Company");
+builder.HasIndex(e => new { e.Active, e.Audience, e.CategoryId })
+    .HasDatabaseName("IX_Rules_Active_Audience_CategoryId");
 
 // Filtered index for soft-deleted tables
 builder.HasIndex(e => e.Name)
     .IsUnique()
     .HasFilter("IsDeleted = 0")
-    .HasDatabaseName("UQ_UnitMakes_Name_Active");
+    .HasDatabaseName("UQ_Categories_Name_Active");
 ```
 
 Add indexes for every column that appears in a `WHERE` clause in production queries — foreign keys, status columns, and business identifiers in particular.

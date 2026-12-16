@@ -4,7 +4,7 @@ uri: use-a-consistent-request-response-naming-convention
 categories:
   - sdk-projects
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - sdk
@@ -27,7 +27,7 @@ Name every type after its operation and entity. This makes the SDK self-describi
 
 ```csharp
 // Predictable — consumer knows what to look for
-var result = await _units.CreateAsync(new CreateUnitRequest { ... });
-var result = await _units.GetAllAsync(new ReadAllUnitsRequest { Page = 1, PageSize = 25 });
-var result = await _units.UpdateAsync(new UpdateUnitRequest { UnitId = id, ... });
+var result = await _rules.CreateAsync(new CreateRuleRequest { ... });
+var result = await _rules.GetAllAsync(new ReadAllRulesRequest { Page = 1, PageSize = 25 });
+var result = await _rules.UpdateAsync(new UpdateRuleRequest { RuleId = id, ... });
 ```
