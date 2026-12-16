@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { ContentStore, isSlug } from './lib/content.js';
 import { openAppWindow } from './lib/browser.js';
 import { VENDOR } from './lib/vendor.js';
+import { writeSkill } from './lib/skill.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const config = loadConfig();
@@ -22,6 +23,11 @@ const OPEN = process.argv.includes('--open');
 const URL_BASE = `http://localhost:${PORT}`;
 
 const store = new ContentStore(CONTENT_DIR);
+
+// Keep the Claude Code skill (~/.claude/skills/dev-rules) in step with the content.
+function updateSkill() {
+  try { writeSkill(store, CONTENT_DIR, config); } catch (err) { console.error('Could not update the Claude skill:', err.message); }
+}
 
 // Started from the launcher there is no console, so keep a log file.
 if (OPEN) {
@@ -61,7 +67,7 @@ let reloadTimer;
 function scheduleReload() {
   clearTimeout(reloadTimer);
   reloadTimer = setTimeout(async () => {
-    try { await store.load(); broadcast('change', { version: store.version }); }
+    try { await store.load(); broadcast('change', { version: store.version }); updateSkill(); }
     catch (err) { console.error('Reload failed:', err.message); }
   }, 250);
 }
@@ -224,6 +230,7 @@ async function main() {
   }
 
   await store.load();
+  updateSkill();
   fs.watch(CONTENT_DIR, { recursive: true }, (_e, filename) => {
     if (filename && !String(filename).startsWith('.trash')) scheduleReload();
   });

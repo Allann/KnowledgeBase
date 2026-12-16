@@ -76,6 +76,12 @@ See the rule *"Do you know how to write a rule?"* in the app for the full guide.
 
 `.github/workflows/pages.yml` builds and deploys it on every push to `main`. One-time setup: in the repository, **Settings → Pages → Source: GitHub Actions**. Note that GitHub Pages sites are public.
 
+## Use the rules in Claude Code
+
+The app keeps a personal Claude Code skill, `dev-rules`, in `~/.claude/skills/dev-rules/SKILL.md`. It holds an index of every rule that isn't archived: the title, a one-line summary and the path to the rule file. Claude loads it when writing, reviewing or refactoring code, then reads the full rules that apply.
+
+The server rewrites the skill whenever the content changes. To rebuild it without the app running, use `npm run skill`. To turn it off, set `skillDir` to `null`.
+
 ## Settings
 
 `config.json`:
@@ -86,6 +92,7 @@ See the rule *"Do you know how to write a rule?"* in the app for the full guide.
 | `port` | `4747` | Local port |
 | `contentDir` | `content` | Point this at another folder (e.g. a separate git repo or a synced folder) |
 | `idleExitSeconds` | `45` | How long after the last window closes before the server stops (`0` = never) |
+| `skillDir` | `~/.claude/skills/dev-rules` | Where the Claude Code skill is written (`null` = don't write it) |
 
 ## Project files
 
