@@ -1,4 +1,4 @@
-import { renderMarkdown, introOf, plainText, slugify, setKnownRules } from './markdown.js';
+import { renderMarkdown, introOf, plainText, slugify, setKnownRules, newRuleHref } from './markdown.js';
 
 // ---------- small helpers ----------
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -8,6 +8,7 @@ const enc = encodeURIComponent;
 const isSlug = (s) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s);
 const plural = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
 const ruleSlug = (title) => slugify(title).replace(/^do-you-(know-)?/, '');
+const titleFromUri = (uri) => (uri ? uri.charAt(0).toUpperCase() + uri.slice(1).replace(/-/g, ' ') : '');
 
 function timeAgo(iso) {
   if (!iso) return '';
@@ -166,17 +167,44 @@ function ruleList(rules, mode, { numbered = true, showDate = false } = {}) {
     </li>`).join('')}</ol>`;
 }
 
+// Plain-text blocks always wrap. Code blocks wrap only when "Wrap" is switched on (remembered for all code blocks).
+const TEXT_LANGS = new Set(['', 'text', 'txt', 'plain', 'plaintext', 'markdown', 'md', 'console', 'output', 'log', 'shell-session']);
+const wrapCode = () => localStorage.getItem('kb-wrap-code') === 'on';
+
+function applyCodeWrap(root = document) {
+  for (const pre of $$('.md pre[data-kind="code"]', root)) {
+    pre.classList.toggle('wrap', wrapCode());
+    const btn = $('.wrap-btn', pre);
+    if (btn) { btn.classList.toggle('on', wrapCode()); btn.title = wrapCode() ? 'Stop wrapping long lines in code blocks' : 'Wrap long lines in code blocks'; }
+  }
+}
+
 function enhance(el) {
   for (const code of $$('pre code', el)) {
-    if (window.hljs && !code.dataset.highlighted) window.hljs.highlightElement(code);
     const pre = code.parentElement;
-    if (pre.querySelector('.copy-btn')) continue;
-    const btn = document.createElement('button');
-    btn.className = 'copy-btn';
-    btn.textContent = 'Copy';
-    btn.onclick = async () => { await navigator.clipboard.writeText(code.innerText); btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1200); };
-    pre.appendChild(btn);
+    if (pre.querySelector('.code-tools')) continue;
+    const lang = (/(?:^|\s)language-(\S+)/.exec(code.className)?.[1] || '').toLowerCase();
+    const isText = TEXT_LANGS.has(lang);
+    pre.dataset.kind = isText ? 'text' : 'code';
+    if (isText) pre.classList.add('wrap');
+    else if (window.hljs && !code.dataset.highlighted) window.hljs.highlightElement(code);
+
+    const tools = document.createElement('div');
+    tools.className = 'code-tools';
+    if (!isText) {
+      const wrap = document.createElement('button');
+      wrap.className = 'wrap-btn';
+      wrap.textContent = 'Wrap';
+      wrap.onclick = () => { localStorage.setItem('kb-wrap-code', wrapCode() ? 'off' : 'on'); applyCodeWrap(); };
+      tools.appendChild(wrap);
+    }
+    const copy = document.createElement('button');
+    copy.textContent = 'Copy';
+    copy.onclick = async () => { await navigator.clipboard.writeText(code.innerText); copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy'; }, 1200); };
+    tools.appendChild(copy);
+    pre.appendChild(tools);
   }
+  applyCodeWrap(el);
 }
 
 // ---------- views ----------
@@ -195,7 +223,7 @@ function viewHome(view) {
         ${g.categories.map((c) => `
           <a class="cat-card" href="#/c/${enc(c.slug)}">
             <span class="cat-title">${esc(c.title)}</span>
-            <span class="cat-desc">${esc(plainText(c.description).slice(0, 110))}</span>
+            <span class="cat-desc">${esc(plainText(c.description.split(/\n\s*\n/)[0]).slice(0, 110))}</span>
             <span class="cat-count">${plural(countIn(c.slug), 'rule')}</span>
           </a>`).join('') || '<p class="muted">No categories in this group yet.</p>'}
       </div>
@@ -270,7 +298,7 @@ function viewCategory(view, slug) {
 
 function viewRule(view, uri) {
   const r = state.rules.get(uri);
-  if (!r) return viewNotFound(view, `There is no rule with the URI “${uri}”.`);
+  if (!r) return viewNotFound(view, `There is no rule with the URI “${uri}” yet.`, slugify(uri || ''));
   const cats = r.categories.map((c) => state.cats.get(c)).filter(Boolean);
   const cat = cats[0];
   const siblings = cat ? state.byCat.get(cat.slug).filter((x) => !x.archived) : [];
@@ -377,8 +405,9 @@ function viewManage(view) {
   for (const b of $$('[data-edit-cat]', view)) b.onclick = () => editCategoryDialog(state.cats.get(b.dataset.editCat));
 }
 
-function viewNotFound(view, msg = 'That page does not exist.') {
-  view.innerHTML = `<div class="page empty-state"><h1>Not found</h1><p>${esc(msg)}</p><a class="btn" href="#/">Go home</a></div>`;
+function viewNotFound(view, msg = 'That page does not exist.', createUri = '') {
+  const create = createUri ? `<a class="btn primary" href="${esc(newRuleHref(createUri))}">Create this rule</a> ` : '';
+  view.innerHTML = `<div class="page empty-state"><h1>Not found</h1><p>${esc(msg)}</p>${create}<a class="btn" href="#/">Go home</a></div>`;
 }
 
 // ---------- dialogs ----------
@@ -548,10 +577,18 @@ function insertAtCursor(ta, text) {
 function viewEditor(view, uri, params) {
   const existing = uri ? state.rules.get(uri) : null;
   if (uri && !existing) return viewNotFound(view, `There is no rule with the URI “${uri}”.`);
+  // A link to a rule that doesn't exist yet arrives as #/new?uri=...&from=<linking rule>.
+  const linkedUri = slugify(params.get('uri') || '');
+  if (linkedUri && state.rules.has(linkedUri)) { location.replace(`#/r/${enc(linkedUri)}`); return; }
+  const from = state.rules.get(params.get('from') || '');
   const draft = existing || {
-    title: '', uri: '', categories: params.get('category') ? [params.get('category')] : [],
-    authors: (localStorage.getItem('kb-author') || '').split(',').map((s) => s.trim()).filter(Boolean),
-    related: [], archived: '', body: NEW_RULE_TEMPLATE,
+    title: params.get('title') || titleFromUri(linkedUri),
+    uri: linkedUri,
+    categories: params.get('category') ? [params.get('category')] : from ? from.categories.filter((c) => state.cats.has(c)) : [],
+    authors: localStorage.getItem('kb-author')
+      ? localStorage.getItem('kb-author').split(',').map((s) => s.trim()).filter(Boolean)
+      : from?.authors || [],
+    related: from ? [from.uri] : [], archived: '', body: NEW_RULE_TEMPLATE,
   };
   const related = [...draft.related];
 
@@ -594,7 +631,7 @@ function viewEditor(view, uri, params) {
   const archived = $('#ed-archived', view), body = $('#ed-body', view), preview = $('#ed-preview', view);
   title.value = draft.title; uriEl.value = draft.uri; authors.value = draft.authors.join(', ');
   archived.value = draft.archived; body.value = draft.body;
-  let uriTouched = !!existing;
+  let uriTouched = !!existing || !!linkedUri; // keep the URI other rules already link to
 
   const markDirty = () => { state.dirty = true; };
   const editorEl = $('.editor', view);
@@ -728,7 +765,8 @@ function viewEditor(view, uri, params) {
     } catch (err) { toast(err.message, 'error'); }
   };
 
-  (existing ? body : title).focus();
+  if (existing) body.focus();
+  else { title.focus(); if (linkedUri) title.select(); } // the title is only a guess from the URI
 }
 
 // ---------- router ----------

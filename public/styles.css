@@ -90,8 +90,8 @@ mark { background: #fde68a; color: inherit; border-radius: 2px; padding: 0 1px; 
 
 /* ---------- layout ---------- */
 main { padding: 0 24px 64px; }
-.page { max-width: 980px; margin: 0 auto; padding-top: 24px; }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; max-width: 1240px; margin: 0 auto; }
+.page { padding-top: 24px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; }
 .rule-layout { padding-top: 24px; }
 .side-col { display: flex; flex-direction: column; gap: 16px; }
 .side-col.sticky { position: sticky; top: 76px; align-self: start; max-height: calc(100vh - 92px); overflow-y: auto; }
@@ -114,7 +114,7 @@ main { padding: 0 24px 64px; }
 .crumbs .here { margin: 0; color: var(--text); }
 
 /* ---------- home ---------- */
-.hero { max-width: 1240px; margin: 0 auto 8px; padding: 40px 0 28px; text-align: center; }
+.hero { margin: 0 0 8px; padding: 40px 0 28px; text-align: center; }
 .hero h1 { margin: 0 0 4px; font-size: 34px; letter-spacing: -.02em; }
 .hero p { margin: 0 0 20px; color: var(--muted); }
 .hero-search { max-width: 640px; margin: 0 auto; }
@@ -197,8 +197,13 @@ main { padding: 0 24px 64px; }
 .md pre { position: relative; margin: 16px 0; border-radius: 8px; border: 1px solid var(--border); overflow: hidden; }
 .md pre code { display: block; padding: 14px 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; border: 0; border-radius: 0; background: var(--surface-2); }
 .md pre code.hljs { background: var(--surface-2); }
-.copy-btn { position: absolute; top: 6px; right: 6px; padding: 2px 8px; font: 12px var(--font); border: 1px solid var(--border); border-radius: 5px; background: var(--surface); color: var(--muted); cursor: pointer; opacity: 0; transition: opacity .15s; }
-.md pre:hover .copy-btn { opacity: 1; }
+.code-tools { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; opacity: 0; transition: opacity .15s; }
+.md pre:hover .code-tools, .code-tools:focus-within { opacity: 1; }
+.code-tools button { padding: 2px 8px; font: 12px var(--font); border: 1px solid var(--border); border-radius: 5px; background: var(--surface); color: var(--muted); cursor: pointer; }
+.code-tools button:hover { color: var(--accent); border-color: var(--accent); }
+.code-tools button.on { color: var(--accent); background: var(--accent-weak); }
+/* Wrapped blocks: long lines break instead of scrolling. */
+.md pre.wrap code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .md hr { border: 0; border-top: 1px solid var(--border); margin: 28px 0; }
 .md li + li { margin-top: 4px; }
 
@@ -261,7 +266,7 @@ main { padding: 0 24px 64px; }
 .form-error { margin: 0; color: var(--bad); font-size: 14px; }
 
 /* ---------- editor ---------- */
-.editor { max-width: 1500px; margin: 0 auto; padding-top: 20px; }
+.editor { padding-top: 20px; }
 .editor-head { display: flex; gap: 16px; align-items: center; margin-bottom: 14px; }
 .ed-title { flex: 1; font: inherit; font-size: 24px; font-weight: 700; padding: 6px 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text); outline: none; }
 .ed-title:hover { border-color: var(--border); }
@@ -293,3 +298,7 @@ main { padding: 0 24px 64px; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.error { background: #c62828; }
 .toast.info { background: #1d4ed8; }
+
+/* Links to rules that don't exist yet ("red links"): clicking one starts a new rule. */
+.md a.missing-rule { color: var(--bad); text-decoration: none; border-bottom: 1px dashed currentColor; }
+.md a.missing-rule:hover { text-decoration: none; border-bottom-style: solid; }

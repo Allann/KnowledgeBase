@@ -29,6 +29,14 @@ const CALLOUTS = {
 
 let fileBase = '';
 let knownRules = new Set();
+let currentRule = '';
+
+/** Editor link for a rule that doesn't exist yet. `from` is the rule that links to it. */
+export function newRuleHref(uri, from = '') {
+  const params = new URLSearchParams({ uri });
+  if (from) params.set('from', from);
+  return `#/new?${params}`;
+}
 
 const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const isRelative = (href) => href && !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(href);
@@ -64,8 +72,14 @@ marked.use({
   extensions: [container],
   walkTokens(token) {
     if (token.type === 'link') {
-      const m = /^\/?([a-z0-9]+(?:-[a-z0-9]+)*)\/?(#.*)?$/.exec(token.href || '');
-      if (m && knownRules.has(m[1])) { token.href = `#/r/${m[1]}`; return; }
+      const m = /^(\/?)([a-z0-9]+(?:-[a-z0-9]+)*)\/?(#.*)?$/.exec(token.href || '');
+      if (m && knownRules.has(m[2])) { token.href = `#/r/${m[2]}`; return; }
+      // "/some-uri" that isn't a rule yet: link to a pre-filled new rule instead.
+      if (m && m[1] && m[2] !== currentRule) {
+        token.href = newRuleHref(m[2], currentRule);
+        token.missingRule = true;
+        return;
+      }
     }
     if ((token.type === 'image' || token.type === 'link') && isRelative(token.href) && fileBase) {
       token.href = fileBase + token.href;
@@ -83,15 +97,17 @@ marked.use({
       }
       return img;
     },
-    link({ href, title, tokens }) {
+    link({ href, title, tokens, missingRule }) {
       const external = /^https?:/i.test(href);
-      return `<a href="${escapeHtml(href)}"${title ? ` title="${escapeHtml(title)}"` : ''}${external ? ' target="_blank" rel="noopener"' : ''}>${this.parser.parseInline(tokens)}</a>`;
+      if (missingRule) title = 'This rule does not exist yet. Click to create it.';
+      return `<a href="${escapeHtml(href)}"${missingRule ? ' class="missing-rule"' : ''}${title ? ` title="${escapeHtml(title)}"` : ''}${external ? ' target="_blank" rel="noopener"' : ''}>${this.parser.parseInline(tokens)}</a>`;
     },
   },
 });
 
 /** Render a rule's Markdown. ruleUri makes relative images/files resolve to that rule's folder. */
 export function renderMarkdown(md, ruleUri = '') {
+  currentRule = ruleUri;
   fileBase = ruleUri ? `/files/rules/${encodeURIComponent(ruleUri)}/` : '';
   return marked.parse(String(md || ''));
 }
