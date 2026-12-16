@@ -1,12 +1,13 @@
 ---
-title: "Choose service lifetime deliberately"
+title: Choose service lifetime deliberately
 uri: choose-service-lifetime-deliberately
 categories:
+  - csharp
   - dependency-injection
 related:
   - use-channels-for-background-job-queues
 created: '2026-05-05'
-updated: '2026-05-05'
+updated: '2026-12-16'
 tags:
   - dotnet
   - webapi
